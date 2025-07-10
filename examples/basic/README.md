@@ -1,58 +1,56 @@
-# basic example
-A basic example for this repository
+# Basic Example
 
-## Code
-Look to [main.tf](./main.tf), or be helpful and copy/paste that code here.
+This example demonstrates the basic usage of the AWS Cost and Usage Reporting (CUR) Terraform module.
 
-## Applying
-```
->  terraform apply
+## Usage
 
-Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+```hcl
+module "cur_basic" {
+  source = "../../"
 
-Outputs:
+  name        = "my-company"
+  report_name = "my-company-cur-report"
 
-example = {
-  "tags_module" = {
-    "name" = "TEST"
-    "name32" = "TEST"
-    "name6" = "TEST"
-    "namenosymbols" = "TEST"
-    "tags" = {
-      "Name" = "TEST"
-      "terraform_managed" = true
-      "terraform_module" = "terraform-terraform-tags-1.0.0"
-      "terraform_root_module" = "."
-      "terraform_workspace" = "default"
-    }
-    "tags_as_list_of_maps" = [
-      {
-        "key" = "Name"
-        "value" = "TEST"
-      },
-      {
-        "key" = "terraform_managed"
-        "value" = true
-      },
-      {
-        "key" = "terraform_module"
-        "value" = "terraform-terraform-tags-1.0.0"
-      },
-      {
-        "key" = "terraform_root_module"
-        "value" = "."
-      },
-      {
-        "key" = "terraform_workspace"
-        "value" = "default"
-      },
-    ]
-    "tags_no_name" = {
-      "terraform_managed" = true
-      "terraform_module" = "terraform-terraform-tags-1.0.0"
-      "terraform_root_module" = "."
-      "terraform_workspace" = "default"
-    }
+  tags = {
+    Environment = "production"
+    Owner       = "finance-team"
+    Purpose     = "cost-reporting"
   }
 }
 ```
+
+## What this creates
+
+- An S3 bucket named `MY-COMPANY-cur-reports` (note the uppercase naming convention)
+- A CUR report definition named `my-company-cur-report`
+- Appropriate bucket policies for the AWS Cost and Usage Reporting service to deliver reports
+- Security configurations including:
+  - Bucket encryption (AES256)
+  - Versioning enabled
+  - Public access blocked
+
+## Outputs
+
+- `s3_bucket_name`: Name of the created S3 bucket
+- `cur_report_arn`: ARN of the CUR report definition
+
+## Report Configuration
+
+This example uses the module's default settings:
+- **Time Unit**: DAILY
+- **Format**: Parquet
+- **Compression**: GZIP
+- **Additional Schema Elements**: RESOURCES
+- **Additional Artifacts**: REDSHIFT, QUICKSIGHT, ATHENA
+- **Refresh Closed Reports**: true
+- **Report Versioning**: CREATE_NEW_REPORT
+
+## Running the Example
+
+```bash
+terraform init
+terraform plan
+terraform apply
+```
+
+Note: CUR reports can only be created in the `us-east-1` region, but the S3 bucket can be in any region.
