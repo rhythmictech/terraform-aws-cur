@@ -75,7 +75,7 @@ data "aws_iam_policy_document" "cur_reports" {
     condition {
       test     = "StringEquals"
       variable = "aws:SourceArn"
-      values   = ["arn:${data.aws_partition.current.partition}:cur:us-east-1:${data.aws_caller_identity.current.account_id}:definition/${var.report_name}"]
+      values   = ["arn:${data.aws_partition.current.partition}:cur:us-east-1:${data.aws_caller_identity.current.account_id}:definition/*"]
     }
 
     condition {
@@ -96,12 +96,12 @@ data "aws_iam_policy_document" "cur_reports" {
 
     actions = ["s3:PutObject"]
 
-    resources = ["${aws_s3_bucket.cur_reports.arn}/${local.report_prefix}/*"]
+    resources = ["${aws_s3_bucket.cur_reports.arn}/*"]
 
     condition {
       test     = "StringEquals"
       variable = "aws:SourceArn"
-      values   = ["arn:${data.aws_partition.current.partition}:cur:us-east-1:${data.aws_caller_identity.current.account_id}:definition/${var.report_name}"]
+      values   = ["arn:${data.aws_partition.current.partition}:cur:us-east-1:${data.aws_caller_identity.current.account_id}:definition/*"]
     }
 
     condition {
